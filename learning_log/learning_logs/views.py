@@ -1,14 +1,29 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 
 from .forms import TopicForm, EntryForm
-
-from django.shortcuts import render
 from .models import Topic, Entry
 
 def index(request):
     """The home page for Learning Log."""
     return render(request, 'learning_logs/index.html')
+
+@login_required
+def delete_entry(request, entry_id):
+    entry = get_object_or_404(Entry, id=entry_id)
+    topic = entry.topic
+
+    # Security: Only the owner can delete
+    if topic.owner != request.user:
+        raise Http404
+
+    if request.method == 'POST':
+        entry.delete()
+        return redirect('learning_logs:topic', topic_id=topic.id)
+
+    return render(request, 'learning_logs/delete_entry.html', 
+                  {'entry': entry, 'topic': topic})
 
 @login_required
 def topics(request):
@@ -22,7 +37,8 @@ def topic(request, topic_id):
     """Show a single topic and all its entries."""
     topic = Topic.objects.get(id=topic_id)
     entries = topic.entry_set.order_by('-date_added')
-    context = {'topic': topic, 'entries': entries}
+    entryCount = entries.count()
+    context = {'topic': topic, 'entries': entries, 'entry_amount': entryCount}
     return render(request, 'learning_logs/topic.html', context)
 
 @login_required
