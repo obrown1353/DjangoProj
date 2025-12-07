@@ -4,6 +4,16 @@
 
     <p><a href="{% url 'learning_logs:topic' topic.id %}">{{ topic }}</a></p>
 
+
+<label for="id_rating">Rating</label><br>
+<select name="rating" id="id_rating" class="form-select" style="width: 180px;">
+    <option value="1">⭐</option>
+    <option value="2">⭐⭐</option>
+    <option value="3">⭐⭐⭐</option>
+    <option value="4">⭐⭐⭐⭐</option>
+    <option value="5">⭐⭐⭐⭐⭐</option>
+</select>
+
     <p>What did you think?</p>
     <form action="{% url 'learning_logs:new_entry' topic.id %}" method='post'>
         {% csrf_token %}

@@ -16,6 +16,8 @@ class Entry(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE)
     text = models.TextField()
     date_added = models.DateTimeField(auto_now_add=True)
+    rating_choices = [(i, i) for i in range(1, 6)]
+    rating = models.IntegerField(choices=rating_choices, default=5)
     
     class Meta:
         verbose_name_plural = 'entries'
